@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intertraffic 2026 — Visit Targets · Fleximodo BD</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f9fc;
+  --surface: #ffffff;
+  --surface2: #f1f4f9;
+  --border: #e2e6ef;
+  --accent: #4f8ef7;
+  --text: #1a1e2e;
+  --text-dim: #8891aa;
+  --text-mid: #5a6480;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --row-hover: #f0f4ff;
+  --flexi: #f59e0b;
+  --purple: #a78bfa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── HEADER ── */
+header {
+  padding:16px 40px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.logo-area { display:flex; align-items:center; gap:10px; }
+.logo-dot { width:8px; height:8px; border-radius:50%; background:var(--flexi); box-shadow:0 0 8px rgba(245,158,11,.5); }
+.logo-wrap { display:flex; flex-direction:column; gap:2px; }
+.logo-title { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; }
+.logo-title span { color:var(--text-dim); font-weight:400; }
+.logo-sub { font-size:10px; color:var(--text-dim); letter-spacing:.03em; }
+.header-badges { display:flex; gap:8px; align-items:center; }
+.badge { font-family:'DM Mono',monospace; font-size:11px; padding:3px 9px; border-radius:4px; border:1px solid var(--border); background:var(--surface2); color:var(--text-dim); }
+.badge.live { border-color:rgba(16,185,129,.4); color:#059669; background:rgba(16,185,129,.07); }
+.lang-toggle { display:flex; gap:4px; }
+.lb { font-family:'DM Mono',monospace; font-size:11px; padding:4px 10px; border-radius:4px; border:1px solid var(--border); background:transparent; color:var(--text-dim); cursor:pointer; transition:all .15s; }
+.lb.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* ── CONTROLS ── */
+.controls {
+  padding:12px 40px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:57px; z-index:90;
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+}
+.search-box {
+  display:flex; align-items:center; gap:8px;
+  background:#fff; border:1px solid #d1d8e8;
+  border-radius:8px; padding:7px 12px; min-width:260px; box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.search-box input { background:none; border:none; outline:none; color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; width:100%; }
+.search-box input::placeholder { color:var(--text-dim); }
+.filters { display:flex; gap:5px; flex-wrap:wrap; }
+.fb { font-size:11px; padding:5px 12px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--text-dim); cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .15s; white-space:nowrap; }
+.fb:hover { border-color:var(--text-mid); color:var(--text); }
+.fb.active { border-color:#d97706; color:#d97706; background:rgba(217,119,6,.07); font-weight:600; }
+.fb.tier1.active { border-color:var(--red); color:var(--red); background:rgba(248,113,113,.08); }
+.fb.tier2.active { border-color:var(--green); color:var(--green); background:rgba(52,211,153,.08); }
+.stat-bar { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dim); margin-left:auto; }
+.stat-bar span { color:#d97706; }
+
+/* ── INTRO BOX ── */
+.intro {
+  margin:20px 40px 0;
+  padding:14px 18px;
+  background:rgba(37,99,235,.04);
+  border:1px solid rgba(37,99,235,.15);
+  border-radius:10px;
+  font-size:13px; color:var(--text-mid);
+  line-height:1.6;
+  display:flex; gap:12px; align-items:flex-start;
+}
+.intro-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+.intro strong { color:var(--text); }
+
+/* ── TABLE ── */
+.table-wrap { padding:16px 40px 60px; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+thead tr { background:var(--surface); border-bottom:2px solid var(--border); }
+th {
+  padding:10px 12px; text-align:left;
+  font-family:'Syne',sans-serif; font-size:10px; font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim);
+  white-space:nowrap;
+}
+tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+tbody tr:hover { background:var(--row-hover); }
+tbody tr.hidden { display:none; }
+td { padding:12px 12px; vertical-align:top; font-size:13px; }
+
+.td-num { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dim); text-align:center; width:30px; }
+
+/* tier badges */
+.tier-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:'Syne',sans-serif; font-size:9px; font-weight:700;
+  letter-spacing:.06em; padding:2px 7px; border-radius:3px;
+  text-transform:uppercase; white-space:nowrap;
+}
+.t-competitor { background:rgba(220,38,38,.08); color:#dc2626; border:1px solid rgba(220,38,38,.25); }
+.t-integrator { background:rgba(16,185,129,.08); color:#059669; border:1px solid rgba(16,185,129,.25); }
+.t-platform { background:rgba(124,58,237,.08); color:#7c3aed; border:1px solid rgba(124,58,237,.25); }
+
+.td-company { min-width:160px; }
+.company-name { font-weight:600; color:var(--text); display:block; margin-bottom:3px; }
+.company-sub { font-size:11px; color:var(--text-dim); }
+
+/* competitor pill */
+.comp-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10px; padding:2px 7px; border-radius:4px;
+  font-weight:600; letter-spacing:.03em; white-space:nowrap;
+}
+.cp-urb    { background:rgba(37,99,235,.08);  color:#2563eb; border:1px solid rgba(37,99,235,.2); }
+.cp-clever { background:rgba(79,70,229,.08);  color:#4f46e5; border:1px solid rgba(79,70,229,.2); }
+.cp-fybr   { background:rgba(219,39,119,.08);  color:#db2777; border:1px solid rgba(219,39,119,.2); }
+.cp-nedap  { background:rgba(180,130,0,.08);   color:#b48000; border:1px solid rgba(180,130,0,.2); }
+.cp-indect { background:rgba(220,38,38,.08);  color:#dc2626; border:1px solid rgba(220,38,38,.2); }
+.cp-multi  { background:rgba(109,40,217,.08);   color:#6d28d9; border:1px solid rgba(109,40,217,.2); }
+.cp-skidata{ background:rgba(13,148,136,.08);   color:#0d9488; border:1px solid rgba(13,148,136,.2); }
+.cp-easyp  { background:rgba(22,163,74,.08);    color:#16a34a; border:1px solid rgba(22,163,74,.2); }
+
+.td-stand { font-family:'DM Mono',monospace; font-size:12px; color:#d97706; white-space:nowrap; }
+.td-project { font-size:12px; color:var(--text-mid); line-height:1.5; min-width:200px; }
+.td-why { font-size:12px; line-height:1.55; min-width:220px; }
+.td-why strong { color:var(--text); }
+
+/* priority stars */
+.td-prio { text-align:center; white-space:nowrap; }
+.stars { font-size:13px; }
+.p3 { color:#d97706; }
+.p2 { color:var(--text-mid); }
+.p1 { color:var(--text-dim); }
+
+/* ref link */
+.td-ref a {
+  color:var(--accent); text-decoration:none; font-size:11px;
+  display:inline-flex; align-items:center; gap:3px;
+  font-family:'DM Mono',monospace; white-space:nowrap;
+}
+.td-ref a:hover { text-decoration:underline; }
+.ext-icon { width:10px; height:10px; opacity:.7; }
+
+/* section header rows */
+.section-row td {
+  padding:18px 12px 6px;
+  font-family:'Syne',sans-serif; font-size:10px; font-weight:700;
+  letter-spacing:.07em; text-transform:uppercase;
+  color:#8891aa; background:#f8f9fc!important;
+  border-bottom:none!important;
+}
+.section-row.access-ctrl td {
+  background:#eef6ff!important;
+  color:#2563eb!important;
+  border-left:3px solid #2563eb;
+  padding-left:14px;
+}
+
+#no-results { display:none; text-align:center; padding:60px; color:var(--text-dim); }
+
+@media(max-width:768px){
+  header,.controls,.table-wrap,.intro { padding-left:16px; padding-right:16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-dot"></div>
+    <div class="logo-wrap">
+      <div class="logo-title">Intertraffic Amsterdam 2026 <span>— Visit Targets</span></div>
+      <div class="logo-sub" id="logo-sub"
+        data-sk="Firmy na oslovenie · Pracujú s Fleximodo-konkurenciou · 10–13 Mar 2026, RAI Amsterdam"
+        data-en="Companies to approach · Working with Fleximodo competitors · 10–13 Mar 2026, RAI Amsterdam">
+        Firmy na oslovenie · Pracujú s Fleximodo-konkurenciou · 10–13 Mar 2026, RAI Amsterdam
+      </div>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge live">● LIVE EVENT</span>
+    <span class="badge">Hall 12 = Parking</span>
+    <span class="badge">2026-03</span>
+    <div class="lang-toggle">
+      <button class="lb active" onclick="setLang('sk')" id="btn-sk">SK</button>
+      <button class="lb" onclick="setLang('en')" id="btn-en">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-box">
+    <span style="color:var(--text-dim)">⌕</span>
+    <input type="text" id="q" placeholder="Hľadať firmu, stánok, competitor..." oninput="applyFilters()">
+  </div>
+  <div class="filters">
+    <button class="fb active" onclick="setFilter('all',this)" data-sk="Všetky" data-en="All">Všetky</button>
+    <button class="fb tier1" onclick="setFilter('competitor',this)" data-sk="🔴 Competitor (priamy)" data-en="🔴 Direct Competitor">🔴 Competitor (priamy)</button>
+    <button class="fb tier2" onclick="setFilter('integrator',this)" data-sk="🟢 SI Integrátor" data-en="🟢 SI Integrator">🟢 SI Integrátor</button>
+    <button class="fb" onclick="setFilter('platform',this)" data-sk="🟣 Platform / Payments" data-en="🟣 Platform / Payments">🟣 Platform / Payments</button>
+    <button class="fb" onclick="setFilter('access',this)" data-sk="🔐 Access Control" data-en="🔐 Access Control">🔐 Access Control</button>
+  </div>
+  <div class="filters" style="border-left:1px solid var(--border); padding-left:10px;">
+    <button class="fb" onclick="setComp('urbiotica',this)">Urbiotica</button>
+    <button class="fb" onclick="setComp('cleverciti',this)">Cleverciti</button>
+    <button class="fb" onclick="setComp('fybr',this)">Fybr/SWARCO</button>
+    <button class="fb" onclick="setComp('indect',this)">Indect</button>
+    <button class="fb" onclick="setComp('multi',this)">Multi</button>
+    <button class="fb" onclick="setComp('nedap',this)">Nedap</button>
+  </div>
+  <div class="stat-bar"><span id="vis-count">36</span> / 36</div>
+</div>
+
+<div class="intro">
+  <div class="intro-icon">💡</div>
+  <div data-sk="<strong>Metodika:</strong> Zoznam vznikol crossreferenciou Intertraffic 2026 vystavovateľov s Fleximodo Competitor Research DB (30 vendorov, 300+ nasadení). Zaradené sú: (A) priami konkurenti prítomní ako vystavovatelia — sledujte ich stánky a zistite kto ich oslovuje, (B) SI integrátori, ktorí aktuálne pracujú s konkurenciou — ideálna príležitosť navrhnúť prechod na Fleximodo, (C) platformy (payments, access control), kde chýba IoT occupancy vrstva ktorú Fleximodo poskytuje."
+       data-en="<strong>Methodology:</strong> List created by cross-referencing Intertraffic 2026 exhibitors with the Fleximodo Competitor Research DB (30 vendors, 300+ deployments). Included: (A) direct competitors present as exhibitors — monitor their booths, (B) SI integrators currently working with competitors — ideal opportunity to propose switching to Fleximodo, (C) platforms (payments, access control) missing an IoT occupancy layer that Fleximodo provides.">
+    <strong>Metodika:</strong> Zoznam vznikol crossreferenciou Intertraffic 2026 vystavovateľov s Fleximodo Competitor Research DB (30 vendorov, 300+ nasadení). Zaradené sú: (A) priami konkurenti prítomní ako vystavovatelia — sledujte ich stánky a zistite kto ich oslovuje, (B) SI integrátori, ktorí aktuálne pracujú s konkurenciou — ideálna príležitosť navrhnúť prechod na Fleximodo, (C) platformy (payments, access control), kde chýba IoT occupancy vrstva ktorú Fleximodo poskytuje.
+  </div>
+</div>
+
+<div class="table-wrap">
+<div id="no-results"><div style="font-size:22px;margin-bottom:8px">⌕</div>Žiadne výsledky.</div>
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th data-sk="Typ" data-en="Type">Typ</th>
+  <th data-sk="Firma" data-en="Company">Firma</th>
+  <th data-sk="Competitor / Väzba" data-en="Competitor / Link">Competitor / Väzba</th>
+  <th data-sk="Krajina" data-en="Country">Krajina</th>
+  <th data-sk="Stánok" data-en="Stand">Stánok</th>
+  <th data-sk="Kontext spolupráce s konkurentom" data-en="Context of competitor collaboration">Kontext spolupráce s konkurentom</th>
+  <th data-sk="Prečo osloviť / Čo ponúknuť" data-en="Why approach / What to offer">Prečo osloviť / Čo ponúknuť</th>
+  <th data-sk="Zdroj" data-en="Source">Zdroj</th>
+  <th data-sk="Fit" data-en="Fit" style="text-align:center">Fit</th>
+</tr>
+</thead>
+<tbody id="tbody">
+
+<!-- ═══ TIER A: PRIAMI KONKURENTI ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="🔴  TIER A — Priami Konkurenti (sledovanie + mapping ich partnerov na stánku)" data-en="🔴  TIER A — Direct Competitors (monitor + map their booth partners)">🔴  TIER A — Priami Konkurenti (sledovanie + mapping ich partnerov na stánku)</td></tr>
+
+<tr data-type="competitor" data-comp="urbiotica" data-search="urbiotica spain hall 12 on-street LPR">
+  <td class="td-num">1</td>
+  <td><span class="tier-badge t-competitor" data-sk="Konkurent" data-en="Competitor">Konkurent</span></td>
+  <td class="td-company">
+    <span class="company-name">Urbiotica</span>
+    <span class="company-sub">Španielsko · Ferrovial Group</span>
+  </td>
+  <td><span class="comp-pill cp-urb">Urbiotica (priamo)</span></td>
+  <td>🇪🇸 ES</td>
+  <td class="td-stand">Hall 12<br>12.611</td>
+  <td class="td-project">
+    #1 EU smart parking vendor (85 nasadení, 23 krajín). Na Intertraffic 2026 prezentuje: nová LPR (license plate recognition) funkcia — automatické sankcionovanie bez manuálneho zásahu. COO Marc Boher prednáša 11.3. o digitalizácii loading zones.
+  </td>
+  <td class="td-why">
+    <strong>Mapujte kto ich navštevuje.</strong> Ich stánok = zoznam aktívnych integrátorských partnerov a mestských klientov. Každý, kto sa zastaví pri 12.611 je potenciálny Fleximodo kontakt. Urbiotica nemá iPermit Card ani triple-sensing — ponuka: 99%+ presnosť vs. ich single-sensing.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/urbiotica" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="competitor" data-comp="indect" data-search="indect parking guidance systems austria hall 12">
+  <td class="td-num">2</td>
+  <td><span class="tier-badge t-competitor" data-sk="Konkurent" data-en="Competitor">Konkurent</span></td>
+  <td class="td-company">
+    <span class="company-name">Parking Guidance Systems<br><small style="font-weight:400;font-size:11px">powered by Indect</small></span>
+    <span class="company-sub">Rakúsko</span>
+  </td>
+  <td><span class="comp-pill cp-indect">Indect</span></td>
+  <td>🇦🇹 AT</td>
+  <td class="td-stand">Hall 12<br>12.131</td>
+  <td class="td-project">
+    Indect je kamera-based indoor parking competitor — ultrasonic + video detekcia. Silný v off-street (obchodné centrá, letiská). Na stánku prezentujú kompletnú parking guidance suitu vrátane LED signage.
+  </td>
+  <td class="td-why">
+    <strong>Ich integrátori = naši targeti.</strong> Indect má dobre vybudovanú integrátor sieť v DACH a Beneluxe. Ich slabina: iba indoor, iba kamera. Fleximodo = on-street IoT senzory + outdoor = komplementárna ponuka. Niekoľko integrátori robia oboje — ideálny pitch: "pridajte Fleximodo pre on-street vrstvu".
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/parking-guidance-systems-llc-powered-by-indect" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<!-- ═══ TIER B: SI INTEGRÁTORI ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="🟢  TIER B — SI Integrátori pracujúci s Fleximodo-konkurenciou (priame oslovenie)" data-en="🟢  TIER B — SI Integrators working with Fleximodo competitors (direct outreach)">🟢  TIER B — SI Integrátori pracujúci s Fleximodo-konkurenciou (priame oslovenie)</td></tr>
+
+<tr data-type="integrator" data-comp="fybr" data-search="swarco austria ITS parking fybr hall 2">
+  <td class="td-num">3</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">SWARCO AG</span>
+    <span class="company-sub">Rakúsko · Wattens</span>
+  </td>
+  <td><span class="comp-pill cp-fybr">Fybr (vlastní)</span></td>
+  <td>🇦🇹 AT</td>
+  <td class="td-stand">Hall 2 + 7<br>02.222 · 07.227</td>
+  <td class="td-project">
+    SWARCO v roku 2020 akvizovala Fybr — radarový parking senzor (non-magnetic). Fybr používajú v US mestách a EU smart highway projektoch. SWARCO = globálny ITS SI (road marking, LED signage, traffic management) v 70+ krajinách. Parking = súčasť ich ITS ekosystému.
+  </td>
+  <td class="td-why">
+    <strong>Fybr má medzery ktoré Fleximodo vypĺňa:</strong> Fybr = radar, iba detekcia, bez platform. SWARCO predáva komplexné ITS riešenia kde Fleximodo iPermit Card + NB-IoT + platform je silnejšia. Pitch: "Fleximodo ako on-street vrstva pre vaše EU mestské projekty kde Fybr nie je optimálny." SWARCO je na Summit Stagei — ideálny networking moment.
+  </td>
+  <td class="td-ref"><a href="https://www.swarco.com/events/swarco-intertraffic-amsterdam-2026" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>swarco.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="cleverciti" data-search="yunex traffic siemens ITS hall 1 stand 01.327">
+  <td class="td-num">4</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Yunex Traffic</span>
+    <span class="company-sub">Nemecko · Siemens spinoff</span>
+  </td>
+  <td><span class="comp-pill cp-clever">Cleverciti (Siemens)</span></td>
+  <td>🇩🇪 DE</td>
+  <td class="td-stand">Hall 1<br>01.327</td>
+  <td class="td-project">
+    Yunex Traffic je Siemens spinoff pre ITS (2021). Siemens akvizovala Cleverciti (2022) — Yunex/Siemens teda distribúuje Cleverciti v rámci svojho urban mobility portfólia. Yunex je na Summit Stagei — session "Traffic Management Meets Parking Management" (11.3., 10:00). 3 500 zamestnancov, 40 krajín.
+  </td>
+  <td class="td-why">
+    <strong>Cleverciti je top-line produkt, Fleximodo = cost-efficient alternatíva.</strong> Yunex/Cleverciti = prémiový ceník. Pre mestá s menším budgetom alebo CEE/Balkán trh je Fleximodo cenovo dostupnejší pri porovnateľnej presnosti. Pitch: "Pre projekty kde Cleverciti je mimo budget — Fleximodo ako certifikovaný NB-IoT alternatív." Yunex má session — ideálny timing pre networkingový rozhovor po prednáške.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/yunex-traffic" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="kapsch trafficcom austria ITS tolling smart parking">
+  <td class="td-num">5</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Kapsch TrafficCom AG</span>
+    <span class="company-sub">Rakúsko · Wien</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Bez vlastného parking senzora</span></td>
+  <td>🇦🇹 AT</td>
+  <td class="td-stand">Hall 1<br>(Summit Stage)</td>
+  <td class="td-project">
+    Globálny ITS vendor — tolling, traffic mgmt, demand mgmt. 50+ krajín, projekty v Viedni, Madride, Melbourne, Buenos Aires, Sofii. Na Summite prezentuje smart procurement a tolling. Nemajú vlastný smart parking senzorový layer — historicky integrujú tretie strany (Nedap, Cleverciti cez partnerov).
+  </td>
+  <td class="td-why">
+    <strong>Kapsch = ideálny white-label / OEM kanál.</strong> Ich ITS platforma potrebuje parking occupancy dáta. Fleximodo NB-IoT senzory + API integrácia = doplnok pre ich smart city dashboard. Navyše: Kapsch je aktívny v CEE (Bulharsko, Grécko, Rakúsko) — Fleximodo referenčné projekty v regióne sú silný argument. Kapsch je na Summit Stagei — rozhovor po prezentácii.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/kapsch-trafficcom-ag" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="q-free norway ITS tolling stand 01.501">
+  <td class="td-num">6</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Q-Free ASA</span>
+    <span class="company-sub">Nórsko · Oslo Børs kótovaný</span>
+  </td>
+  <td><span class="comp-pill cp-multi">ITS bez parking senzora</span></td>
+  <td>🇳🇴 NO</td>
+  <td class="td-stand">Hall 1<br>01.501</td>
+  <td class="td-project">
+    Globálny ITS vendor — tolling, traffic mgmt, Road User Charging (RUC). ~1 mld NOK ročných tržieb, 350 zamestnancov, každý kontinent. Na stánku 01.501 prezentujú battery-powered RUC tags. Aktívne hľadajú IoT partnership pre rozšírenie do smart city parking segmentu — potvrdzuje ich event page.
+  </td>
+  <td class="td-why">
+    <strong>Q-Free explicitne hľadá IoT parking partnera.</strong> Ich event stránka hovorí o rozširovaní portfólia do smart city. Fleximodo NB-IoT senzory = ideálny fit pre ich distribučnú sieť (50+ krajín). Stánok 01.501 — priama návšteva s Fleximodo technickým one-pagerom. Pitch: "Váš tolling + naše parking occupancy = kompletný smart mobility balík pre mestá."
+  </td>
+  <td class="td-ref"><a href="https://www.q-free.com/event/intertraffic/" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>q-free.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="skidata parking access control austria hall 2">
+  <td class="td-num">7</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">SKIDATA GmbH</span>
+    <span class="company-sub">Rakúsko · Salzburg</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Access control bez IoT senzora</span></td>
+  <td>🇦🇹 AT</td>
+  <td class="td-stand">Hall 2<br>02.100</td>
+  <td class="td-project">
+    SKIDATA = globálny leader v parking access control a revenue management (ticketing, barriers, ANPR). 10 000+ zariadení v 100+ krajinách. Off-street špecialist — letiská, obchodné centrá, lyžiarske strediská. Nemajú on-street IoT senzory ani occupancy detection mimo vlastných zariadení.
+  </td>
+  <td class="td-why">
+    <strong>On-street layer chýba SKIDATA úplne.</strong> SKIDATA klienti (mestá, operátori) stále potrebujú on-street riešenie — Fleximodo = ideálny doplnok. SKIDATA je súčasť Dormakaba Group (CHF 2.9 mld). Pitch: "Váš off-street access control + Fleximodo on-street senzory = 360° parking ekosystém." Stánok 02.100 — susedia SWARCO.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/skidata-gmbh" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="parifex france enforcement ANPR speed parking hall 5">
+  <td class="td-num">8</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">PARIFEX</span>
+    <span class="company-sub">Francúzsko</span>
+  </td>
+  <td><span class="comp-pill cp-urb">Urbiotica (FR trh)</span></td>
+  <td>🇫🇷 FR</td>
+  <td class="td-stand">Hall 5<br>05.319</td>
+  <td class="td-project">
+    PARIFEX = enforcement špecialist (ANPR, rýchlostné kamery, multi-lane enforcement). Francúzsky vendor s EU distribúciou. Prezentuje "multi enforcement systems" — parking enforcement je prirodzené rozšírenie. Historicky integrujú senzorové dáta od Urbiotica pre FR mestá.
+  </td>
+  <td class="td-why">
+    <strong>PARIFEX enforcement + Fleximodo occupancy = kompletný enforcement balík.</strong> Ich ANPR + Fleximodo iPermit Card = unikátna kombinácia pre ZŤP enforcement a time-limited parking. Francúzsky trh: 36 000 obcí, masívne nedostatočne pokrytý smart parkingom. Pitch: "Nahraďte Urbiotica senzory Fleximodo — lepšia presnosť, nižšie náklady."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/parifex" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="umovity PTV econolite germany hall 2">
+  <td class="td-num">9</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Umovity (PTV + Econolite)</span>
+    <span class="company-sub">Nemecko · PTV Group merger</span>
+  </td>
+  <td><span class="comp-pill cp-multi">ITS platformy bez IoT senzora</span></td>
+  <td>🇩🇪 DE</td>
+  <td class="td-stand">Hall 2<br>02.218</td>
+  <td class="td-project">
+    PTV Group (traffic simulation, MaaS platformy) + Econolite (US ITS vendor) spojené do Umovity. Prezentujú "uniting planning & operations to optimize mobility". Silní v traffic planning software — parkingové dáta (occupancy) integrujú cez tretie strany.
+  </td>
+  <td class="td-why">
+    <strong>Umovity potrebuje real-time parking dáta pre MaaS platformu.</strong> Ich simulation + planning tools pracujú s historickými dátami — Fleximodo real-time NB-IoT feed = upgrade. Pitch: "Fleximodo API → priama integrácia do vašej MaaS platformy pre live parking dáta." US prítomnosť cez Econolite = vstupná brána na americký trh.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/umovity-ptv-group-econolite" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<!-- ═══ TIER C: PAYMENT / PLATFORM ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="🟣  TIER C — Parking Payment Platformy (chýba im IoT occupancy layer)" data-en="🟣  TIER C — Parking Payment Platforms (missing IoT occupancy layer)">🟣  TIER C — Parking Payment Platformy (chýba im IoT occupancy layer)</td></tr>
+
+<tr data-type="platform" data-comp="multi" data-search="easypark mobile payments parking sweden global">
+  <td class="td-num">10</td>
+  <td><span class="tier-badge t-platform" data-sk="Platforma" data-en="Platform">Platforma</span></td>
+  <td class="td-company">
+    <span class="company-name">Arrive</span>
+    <span class="company-sub">Švédsko · EasyPark + Flowbird + ParkMobile + RingGo + Parkopedia</span>
+  </td>
+  <td><span class="comp-pill cp-easyp">Payment platform</span></td>
+  <td>🇸🇪 SE</td>
+  <td class="td-stand">Hall 12<br>12.533</td>
+  <td class="td-project">
+    EasyPark Group sa rebrandoval na <strong>Arrive</strong> (jún 2025) po akvizícii Flowbird Group (jan. 2025) + Parkopedia (feb. 2025). Arrive = EasyPark + Flowbird (parking metres, 4 350 miest, 80 krajín) + ParkMobile + RingGo + Parkopedia + Yellowbrick. 90+ krajín, 20 000+ miest. <strong>Flowbird dodal 500 parkovacích automatov do Bratislavy</strong> — spoločný referenčný trh! Arrive nemá vlastné IoT senzory — odkázaní na occupancy dáta tretích strán.
+  </td>
+  <td class="td-why">
+    <strong>Arrive vie kde driver zaplatil, Fleximodo vie kde auto fyzicky stojí.</strong> Kombinácia = enforcement bez fyzickej kontroly. Flowbird hardware (automaty) + Fleximodo NB-IoT senzory = kompletný on-street ekosystém. Bratislava = spoločný referenčný trh! Pitch: "Fleximodo real-time occupancy API pre váš enforcement modul — máme spoločného klienta v Bratislave (Flowbird 500 automaty + Fleximodo senzory)."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/arrive" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="platform" data-comp="multi" data-search="orbility parking management software france boulogne">
+  <td class="td-num">11</td>
+  <td><span class="tier-badge t-platform" data-sk="Platforma" data-en="Platform">Platforma</span></td>
+  <td class="td-company">
+    <span class="company-name">ORBILITY</span>
+    <span class="company-sub">Francúzsko · Boulogne-Billancourt</span>
+  </td>
+  <td><span class="comp-pill cp-multi">PMS bez IoT senzora</span></td>
+  <td>🇫🇷 FR</td>
+  <td class="td-stand">Hall 12<br>(parking zone)</td>
+  <td class="td-project">
+    ORBILITY = parking management software leader (letiská, shopping centrá, municipalities). Produkty: Multipark Web, ParkAccess, ParkProduct, ParkPass. 100+ krajín, letiská a OTC klienti. Integrujú senzory od rôznych vendorov cez API — aktuálne primárne Nedap a Amano.
+  </td>
+  <td class="td-why">
+    <strong>ORBILITY hľadá nové senzorové integrácie.</strong> Po exite Nedap SENSIT divízie vznikla medzera — ORBILITY aktívne hľadá NB-IoT senzorový layer. Fleximodo = overený kandidát. Ich ParkPass = subscriber management → Fleximodo iPermit Card = prirodzená integrácia. Pitch: "Fleximodo API pre váš on-street modul — Nedap exit vytvára príležitosť."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/orbility" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="platform" data-comp="nedap" data-search="amano europe japan parking guidance access control">
+  <td class="td-num">12</td>
+  <td><span class="tier-badge t-platform" data-sk="Platforma" data-en="Platform">Platforma</span></td>
+  <td class="td-company">
+    <span class="company-name">Amano Europe</span>
+    <span class="company-sub">Japonsko / Európa</span>
+  </td>
+  <td><span class="comp-pill cp-nedap">Nedap SENSIT (historicky)</span></td>
+  <td>🇯🇵 JP</td>
+  <td class="td-stand">Hall 12<br>(parking zone)</td>
+  <td class="td-project">
+    Amano = japonský parking equipment vendor, globálna prítomnosť. Parking guidance systems, ticketing, barriers, ANPR. Historicky integrujú Nedap SENSIT pre on-street detection. Po Nedap exite z SENSIT divízie (2022) aktívne hľadajú náhradného senzorového partnera.
+  </td>
+  <td class="td-why">
+    <strong>Nedap SENSIT exit = priama príležitosť pre Fleximodo.</strong> Amano potrebuje NB-IoT / LoRa on-street senzor pre ich parking guidance integrácie. Fleximodo triple-sensing = lepšia presnosť ako Nedap SENSIT magnetický senzor. Pitch: "Fleximodo nahradí Nedap SENSIT vo vašich on-street projektoch — rovnaké API interface, lepšia presnosť."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/amano-europe" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="platform" data-comp="multi" data-search="equinsa parking management cloud hardware spain">
+  <td class="td-num">13</td>
+  <td><span class="tier-badge t-platform" data-sk="Platforma" data-en="Platform">Platforma</span></td>
+  <td class="td-company">
+    <span class="company-name">EQUINSA PARKING</span>
+    <span class="company-sub">Španielsko</span>
+  </td>
+  <td><span class="comp-pill cp-urb">Urbiotica (ES trh)</span></td>
+  <td>🇪🇸 ES</td>
+  <td class="td-stand">Hall 12</td>
+  <td class="td-project">
+    EQUINSA = 35+ rokov v parking sektore, leader v parking hardware a cloud management software. 3 000+ garáží v 25+ krajinách. Integrujú senzory pre on-street projekty — primárne Urbiotica pre španielsky trh. Prezentujú EV integráciu a smart city konektivitu.
+  </td>
+  <td class="td-why">
+    <strong>EQUINSA = Urbiotica channel partner → potenciálny Fleximodo switch.</strong> Španielsko má 8 000+ obcí s potrebou smart parking. EQUINSA = distribučný kanál pre celý španielsky trh. Fleximodo LPR integration (nová feature) je priama odpoveď na ich kľúčovú Urbiotica feature. Pitch: "Fleximodo za lepšiu cenu s rovnakým enforcement výkonom."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/equinsa-parking" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="platform" data-comp="multi" data-search="WPS parking solutions netherlands ParkAdvance ParkID">
+  <td class="td-num">14</td>
+  <td><span class="tier-badge t-platform" data-sk="Platforma" data-en="Platform">Platforma</span></td>
+  <td class="td-company">
+    <span class="company-name">WPS Parking Solutions</span>
+    <span class="company-sub">Holandsko</span>
+  </td>
+  <td><span class="comp-pill cp-nedap">Nedap (NL trh)</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 12</td>
+  <td class="td-project">
+    WPS = holandský parking management software (ParkAdvance, ParkID). Municipalities a operators v Holandsku a Belgicku. Historicky integrujú Nedap SENSIT pre on-street detection v NL projektoch. ParkID = account-based parking → priamy analog Fleximodo iPermit Card.
+  </td>
+  <td class="td-why">
+    <strong>ParkID + iPermit Card = vzájomne kompatibilné koncepty.</strong> WPS je aktívny v Benelux trhu — 17 mil. aut v NL, vysoká hustota mestského parkingu. Po Nedap SENSIT exite hľadajú NB-IoT partnera. Fleximodo = Vodafone + DT certifikovaný senzor = automatická NL kompatibilita. Pitch: "Fleximodo nahradí Nedap v ParkAdvance integrácii — hotová API dokumentácia."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/wps-parking-solutions" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<!-- ═══ TIER C2: NOVÉ — PREUKÁZATEĽNÁ VÄZBA ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="🔵  NOVÉ — Preukázateľná väzba na konkurenta (pridané po hlbšom výskume)" data-en="🔵  NEW — Proven competitor relationship (added after deep research)">🔵  NOVÉ — Preukázateľná väzba na konkurenta (pridané po hlbšom výskume)</td></tr>
+
+<tr data-type="platform" data-comp="cleverciti" data-search="ParkHelp Cleverciti parking guidance indoor outdoor hall 12">
+  <td class="td-num">15</td>
+  <td><span class="tier-badge t-competitor" data-sk="Konkurent" data-en="Competitor">Konkurent</span></td>
+  <td class="td-company">
+    <span class="company-name">ParkHelp Technologies</span>
+    <span class="company-sub">NZ/US/ES · Cleverciti vlastník</span>
+  </td>
+  <td><span class="comp-pill cp-clever">Cleverciti (vlastní od nov. 2025)</span></td>
+  <td>🇳🇿 NZ</td>
+  <td class="td-stand">Hall 12<br>12.223</td>
+  <td class="td-project">
+    ParkHelp akvizoval Cleverciti Systems GmbH (nov. 2025) — vytvorili "world's most advanced platform for parking guidance and curb management". Kombinujú ParkHelp off-street (ultrasonic, IR, kamerové senzory) s Cleverciti on-street AI overhead senzormi. 600 000+ monitorovaných miest, 700+ lokalít, 50 krajín. Na Intertraffic 2024 boli na stánku 12.223 — 2026 potvrdení. Predstavia nový unified ParkHelp+Cleverciti Portal.
+  </td>
+  <td class="td-why">
+    <strong>ParkHelp = nový priamy Cleverciti+ParkHelp combined competitor.</strong> Ich slabosť: prémiový ceník, žiadna NB-IoT konektivita (IR + ultrasonic only), žiadna CEE distribúcia. Fleximodo iPermit Card = unikátna feature ktorú ParkHelp nemá. Stánok 12.223 — sledovať kto ich navštevuje (ich integrátori = naši targeti). Identifikovať mestá v CEE kde sú nad-budget.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/park-help-solutions-s-l" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+
+<tr data-type="integrator" data-comp="urb" data-search="SURVISION LPR ANPR camera parking enforcement France intertraffic">
+  <td class="td-num">16</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">SURVISION</span>
+    <span class="company-sub">Francúzsko · LPR kamery</span>
+  </td>
+  <td><span class="comp-pill cp-urb">Urbiotica (FR enforcement)</span></td>
+  <td>🇫🇷 FR</td>
+  <td class="td-stand">Potvrdený<br>exhibitor 2026</td>
+  <td class="td-project">
+    SURVISION vyrába "all-integrated, serverless, real-time LPR Cameras" — riešenia pre Parking, Access Control, ITS, Tolling. NANOPAK = najkompaktnejšia LPR kamera na trhu, AI-powered, standalone (bez externého servera). Vo Francúzsku integrujú s Urbiotica senzormi pre kompletné enforcement riešenia pre FR mestá. Potvrdení na Intertraffic 2026 exhibitor stránke.
+  </td>
+  <td class="td-why">
+    <strong>SURVISION LPR + Fleximodo senzory = Urbiotica replacement.</strong> Aktuálne používajú Urbiotica pre sensor layer — Fleximodo iPermit Card + SURVISION LPR = lepšia kombinácia pre ZŤP a time-limited parking enforcement. Fleximodo triple-sensing (magnetický + IR + radar) = presnejší ako Urbiotica magnetic-only. Pitch: "Nahraďte Urbiotica sensor layer Fleximodo — vaše LPR zostávajú, my zlepšíme occupancy presnosť."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/survision" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+
+<tr data-type="integrator" data-comp="multi" data-search="Technolution Move FlowCube sensors smart city Connekt Netherlands hall 2">
+  <td class="td-num">17</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Technolution Move</span>
+    <span class="company-sub">Holandsko · Gouda · smart city orchestration</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Vlastné FlowCube senzory (Nedap segment)</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 2<br>02.210 (Connekt)</td>
+  <td class="td-project">
+    Technolution Move prezentuje "Digital Orchestration" pre mestá — MobiMaestro (traffic management), <strong>FlowCube senzory</strong> (vlastné traffic detection), intelligent access systems. Na Intertraffic 2026 sú na Summit Stagei + v Connekt Pavilionu (02.210). FlowCube = ich vlastný vehicle detection sensor ktorý priamo konkuruje Nedap SENSIT v NL mestách. Spolupracujú s NL mestami, Rijkswaterstaat a EIT Urban Mobility.
+  </td>
+  <td class="td-why">
+    <strong>Technolution rieši traffic, nie parking occupancy — Fleximodo ich dopĺňa.</strong> FlowCube = traffic flow counter, nie single-space parking detector. Mestá ktoré majú Technolution traffic management zároveň potrebujú parking occupancy layer = Fleximodo. Connekt pavilon 02.210 = networking bod pre všetkých NL smart city hráčov. Pitch: "MobiMaestro + Fleximodo parking API = kompletná urban mobility platforma."
+  </td>
+  <td class="td-ref"><a href="https://www.technolution.com/move/intertraffic2026/" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>technolution.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="VITRONIC SkyToll enforcement tolling CEE Slovakia Czech hall 1">
+  <td class="td-num">18</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">VITRONIC + SkyToll</span>
+    <span class="company-sub">Nemecko/SK · enforcement + tolling</span>
+  </td>
+  <td><span class="comp-pill cp-multi">ITS enforcement bez parking senzora</span></td>
+  <td>🇩🇪 DE / 🇸🇰 SK</td>
+  <td class="td-stand">Hall 1<br>(potvrdení)</td>
+  <td class="td-project">
+    VITRONIC = globálny leader v traffic enforcement systémoch (POLISCAN rýchlostné kamery, red-light enforcement, ANPR). 40+ rokov skúseností. Na Intertraffic 2026 vystavujú spoločne s <strong>SkyToll</strong> — SkyToll je slovenská/CEE tolling spoločnosť (satellite-based tolling, traffic management). SkyToll operuje mýtny systém na Slovensku a v ďalších CEE krajinách. Spoločný stánok prezentuje "Unique Portfolio of Solutions."
+  </td>
+  <td class="td-why">
+    <strong>SkyToll = slovenský kontakt s priamym prístupom k slovenským a CEE mestám.</strong> VITRONIC robí enforcement, SkyToll robí tolling — parking occupancy je prirodzené rozšírenie pre obe firmy. GOSPACE/Fleximodo má referencie na Slovensku = domáca výhoda. Pitch pre SkyToll: "Rozšírte vašu CEE infraštruktúru o smart parking — Fleximodo NB-IoT, slovenský produkt, hotové referencie." Pitch pre VITRONIC: "Fleximodo senzory ako trigger pre váš enforcement systém."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/vitronic-machine-vision-gmbh-skytoll" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<!-- ═══ TIER B2: ŠPECIALIZOVANÍ SI ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="🟢  TIER B2 — Špecializovaní integrátori (niche segmenty: enforcement, signals)" data-en="🟢  TIER B2 — Specialist Integrators (niche: enforcement, signals)">🟢  TIER B2 — Špecializovaní integrátori (niche segmenty: enforcement, signals)</td></tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="AGD systems UK intelligent detection hall 5">
+  <td class="td-num">19</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">AGD Systems Ltd</span>
+    <span class="company-sub">Spojené kráľovstvo</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Intelligent Detection (UK trh)</span></td>
+  <td>🇬🇧 UK</td>
+  <td class="td-stand">Hall 5<br>05.428</td>
+  <td class="td-project">
+    AGD = UK leader v vehicular detection systémoch pre traffic signals a parking. "Intelligent Detection Systems" je ich tagline na Intertraffic. Integrujú senzorové dáta do UK smart city projektov — aktuálne kombinujú loop detektory + magnetické senzory.
+  </td>
+  <td class="td-why">
+    <strong>UK smart parking market = post-Brexit nezávislý od EU regulácií.</strong> AGD má priamy prístup k UK mestám (10 000+ obcí). Fleximodo NB-IoT EE/Three/Vodafone UK certifikácia + AGD distribúcia = silná kombinácia. Pitch: "Modernizujte vaše magnetické senzory na NB-IoT — Fleximodo triple-sensing."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/agd-systems-ltd" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="MAP transforming mobility netherlands hall 2">
+  <td class="td-num">20</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">MAP transforming mobility</span>
+    <span class="company-sub">Holandsko</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Smart mobility SI (NL)</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 2<br>02.210</td>
+  <td class="td-project">
+    MAP = holandský smart mobility SI a think-tank. "Together we shape the future of mobility" — organizujú mestské projekty, EU-funded piloty, MaaS integrácie. Spolupracujú s NL mestami a Rijkswaterstaat. Priamo vedľa SWARCO stánku.
+  </td>
+  <td class="td-why">
+    <strong>MAP = vstupná brána do holandských EU-funded projektov.</strong> NL je top-3 EU krajina pre smart parking adopciu. MAP má priamy prístup k municipalities a EIT Urban Mobility. Fleximodo referencia z Holandska (SmartConnexts) + MAP distribúcia = silný NL pitch. Navyše: EIT Urban Mobility brokerage event sa koná priamo na Intertraffic 11.3.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/map-transforming-mobility" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="erdi verkeerstechniek netherlands traffic technology hall 7">
+  <td class="td-num">21</td>
+  <td><span class="tier-badge t-integrator" data-sk="SI Integrátor" data-en="SI Integrator">SI Integrátor</span></td>
+  <td class="td-company">
+    <span class="company-name">Erdi Verkeerstechniek B.V.</span>
+    <span class="company-sub">Holandsko</span>
+  </td>
+  <td><span class="comp-pill cp-multi">NL traffic SI</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 7<br>07.127</td>
+  <td class="td-project">
+    Erdi = holandský traffic engineering SI. Projekty v NL obciach — traffic signaling, dopravné zariadenia, smart city technológie. Lokálny SI s priamym prístupom k NL municipalities.
+  </td>
+  <td class="td-why">
+    <strong>NL lokálny integrátor = rýchly go-to-market pre Fleximodo.</strong> NL trh: vyspelý smart city ekosystém, high willingness-to-pay. Erdi robí projekty pre stovky NL obcí — Fleximodo ako on-street parking layer pre ich dopravné projekty. Pitch: "Pridajte smart parking k vašim dopravným projektom — Fleximodo NB-IoT, plug-and-play."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/erdi-verkeerstechniek-b-v" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<!-- ═══ ŠPECIÁLNA PRÍLEŽITOSŤ ═══ -->
+<tr class="section-row"><td colspan="10" data-sk="⚡  ŠPECIÁLNE PRÍLEŽITOSTI — Summit Sessions &amp; Events kde sa stretnúť" data-en="⚡  SPECIAL OPPORTUNITIES — Summit Sessions &amp; Events to leverage">⚡  ŠPECIÁLNE PRÍLEŽITOSTI — Summit Sessions &amp; Events kde sa stretnúť</td></tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="EPA European Parking Association summit session 11 march">
+  <td class="td-num">22</td>
+  <td><span class="tier-badge t-integrator" data-sk="Event" data-en="Event">Event</span></td>
+  <td class="td-company">
+    <span class="company-name">EPA Summit Session</span>
+    <span class="company-sub">European Parking Association</span>
+  </td>
+  <td><span class="comp-pill cp-clever">Yunex · Cleverciti</span></td>
+  <td>🇪🇺 EU</td>
+  <td class="td-stand">Summit Theatre 1<br>11.3. 10:00–11:15</td>
+  <td class="td-project">
+    Session: "Traffic Management Meets Parking Management: An Integrated Approach." Prezentujú: ERTICO, Yunex Traffic, case studies z Amsterdamu, Antwerp, Lille. Cleverciti/Yunex bude mať priame zastúpenie. Všetci kľúčoví parking decision-makeri sú v jednej miestnosti.
+  </td>
+  <td class="td-why">
+    <strong>Najdôležitejší parking networking moment celého eventu.</strong> Po prezentácii Yunex Traffic = ideálny moment pre "hallway conversation" s ich partnership teamom. EPA kontakt = vstup do siete 150+ európskych parkovacích asociácií. Registrovať sa na session + pripraviť 3-vetu pitch na Fleximodo vs. Cleverciti cenou/výkonom.
+  </td>
+  <td class="td-ref"><a href="https://ertico.com/intertraffic-amsterdam-2026" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>ertico.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="EIT Urban Mobility brokerage event nordic 11 march">
+  <td class="td-num">23</td>
+  <td><span class="tier-badge t-integrator" data-sk="Event" data-en="Event">Event</span></td>
+  <td class="td-company">
+    <span class="company-name">EIT Urban Mobility Brokerage</span>
+    <span class="company-sub">Nordic+ Pavilion · Room D408</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Funding + EU partnerstvá</span></td>
+  <td>🇪🇺 EU</td>
+  <td class="td-stand">Room D408<br>11.3. 09:30–13:00</td>
+  <td class="td-project">
+    EIT Urban Mobility + Nordic+ organizujú EU brokerage event — matchmaking medzi EU-funded projektmi a technologickými vendormi. Fleximodo WIDERA/EIC alumni → silná pozícia. Všetci nordickí smart city integrátori (Q-Free, Teleste, ITS Norway, ITS Finland) prítomní.
+  </td>
+  <td class="td-why">
+    <strong>EU funding matchmaking = priame partnersktvá pre Horizon/LIFE projekty.</strong> GOSPACE má LIFE FLOPRES (€3.2M) referenciu — silná pozícia pre EU co-funded projekty. Nordickí integrátori hľadajú EU-certifikovaných IoT partnerov. Registrácia na event povinná vopred (kontakt: j.sidhu@mail.ertico.com).
+  </td>
+  <td class="td-ref"><a href="https://itsnordicplus.com/event/intertraffic-amsterdam-2026/" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>itsnordicplus.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="integrator" data-comp="multi" data-search="Parking Network stage hall 12 parking session">
+  <td class="td-num">24</td>
+  <td><span class="tier-badge t-integrator" data-sk="Event" data-en="Event">Event</span></td>
+  <td class="td-company">
+    <span class="company-name">Parking Stage — Hall 12</span>
+    <span class="company-sub">In partnership with Parking Network</span>
+  </td>
+  <td><span class="comp-pill cp-urb">Urbiotica · Indect · all parking</span></td>
+  <td>🌍</td>
+  <td class="td-stand">Hall 12<br>Parking Stage</td>
+  <td class="td-project">
+    Nový pre 2026 — dedikovaný Parking Stage priamo v Hall 12 (parking hala). Všetky prezentácie, demos a sessions pre parking sector. Urbiotica COO Marc Boher prezentuje 11.3. 13:30. Parking Network = partner stage → ich readership = 50 000+ parking profesionálov.
+  </td>
+  <td class="td-why">
+    <strong>Hall 12 Parking Stage = nerve center celého parking sektoru.</strong> 4 dni, všetci rozhodovaci hráči. Odporúčame: byť fyzicky prítomní počas celého parking stage programu. Každá prestávka medzi sessionmi = networking okno. Fleximodo nie je exhibitor — advantage: môžete chodiť po celej hale bez nutnosti byť na stánku.
+  </td>
+  <td class="td-ref"><a href="https://www.parking.net/parking-news/intertraffic-amsterdam-2026-shaping-the-future" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>parking.net</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<!-- ═══ ACCESS CONTROL — PARCS & BARRIERS ═══ -->
+<tr class="section-row access-ctrl"><td colspan="10" data-sk="🔐  ACCESS CONTROL — PARCS, Barriers & LPR (tip pre ParkingAround)" data-en="🔐  ACCESS CONTROL — PARCS, Barriers & LPR (ParkingAround integration targets)">🔐  ACCESS CONTROL — PARCS, Barriers & LPR (tip pre ParkingAround)</td></tr>
+
+<tr data-type="access" data-comp="access" data-search="Designa parking access control PARCS barriers PARKETPLACE middleware hall 12">
+  <td class="td-num">25</td>
+  <td><span class="tier-badge t-platform" data-sk="PARCS" data-en="PARCS">PARCS</span></td>
+  <td class="td-company">
+    <span class="company-name">Designa</span>
+    <span class="company-sub">Nemecko · Kiel · 75 rokov · 500+ zamestnancov</span>
+  </td>
+  <td><span class="comp-pill cp-multi">PARCS + PARKETPLACE® middleware</span></td>
+  <td>🇩🇪 DE</td>
+  <td class="td-stand">Hall 12<br>12.101</td>
+  <td class="td-project">
+    Designa CONNECT Series = hardware (barriers, pay stations, LPR columns) + PARKETPLACE® middleware platform. PARKETPLACE® je neutrálna middleware vrstva medzi existujúcou parking infraštruktúrou, PARCS systémami a mobilnými parking appmi (EasyPark, PayByPhone, Peuka...). Nedávne partnerstvá: PayByPhone (globálne, dec. 2025), Peuka (jan. 2026). Ticketless parking na Düsseldorf Airport = referencia. 60+ krajín, 500+ zamestnancov.
+  </td>
+  <td class="td-why">
+    <strong>PARKETPLACE® = natural integration point pre ParkingAround.</strong> Designa hľadá aktívne ďalšie mobility apps do ich marketplace. ParkingAround real-time occupancy API = "najdi voľné miesto pred vstupom do garážového systému" — perfektný pre-entry layer. Pitch: "ParkingAround do PARKETPLACE® = drivers vidia on-street aj off-street dostupnosť v jednej app." Taktiež: PayByPhone je globálny — ParkingAround + PayByPhone + Designa PARKETPLACE = tri vrstvy jedného city parking ekosystému.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/designa-verkehrsleittechnik-gmbh" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="CAME Parkare Lince7 cloud PMS Flex-Flow parking management hall 12">
+  <td class="td-num">26</td>
+  <td><span class="tier-badge t-platform" data-sk="PARCS" data-en="PARCS">PARCS</span></td>
+  <td class="td-company">
+    <span class="company-name">CAME Parkare</span>
+    <span class="company-sub">Taliansko · "Mobility Parking Solutions"</span>
+  </td>
+  <td><span class="comp-pill cp-multi">PARCS + cloud PMS + barriers</span></td>
+  <td>🇮🇹 IT</td>
+  <td class="td-stand">Hall 12<br>12.537</td>
+  <td class="td-project">
+    CAME prezentuje "Mobility Parking Solutions" ekosystém na čele s <strong>Lince 7 PMS</strong> — cloud-native parking management, live na Mexico City International Airport. Nový produkt <strong>Flex-Flow</strong> = hybridná technológia kombinujúca ticketless aj free-flow mód v jednej infraštruktúre. CEO Renato Berto: "každé technologické rozhodnutie musí slúžiť na zjednodušenie cesty ľuďom." CAME Group = barriers, gates, garage doors, smart building + parking divízia.
+  </td>
+  <td class="td-why">
+    <strong>CAME aktívne buduje "connected mobility hub" — potrebujú on-street vrstvu.</strong> Lince 7 je cloud-native = API-friendly. Flex-Flow = ticketless entry by LPR → potrebujú vedieť, kde sú voľné miesta ešte pred vstupom do garážovej zóny → ParkingAround kerb-to-garage feed. Pitch: "Fleximodo senzory + ParkingAround platform = on-street data layer pre váš Lince 7 connected hub." CAME má distribútorov v CEE — potenciál pre SK/CZ rollout.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/came-s-p-a" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="IP Parking PARCS access control revenue Nedap SENSIT Netherlands hall 12">
+  <td class="td-num">27</td>
+  <td><span class="tier-badge t-platform" data-sk="PARCS" data-en="PARCS">PARCS</span></td>
+  <td class="td-company">
+    <span class="company-name">IP Parking</span>
+    <span class="company-sub">Holandsko · Deurne · PARC System manufacturer</span>
+  </td>
+  <td><span class="comp-pill cp-nedap">Nedap SENSIT (NL trh)</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 12<br>12.109</td>
+  <td class="td-project">
+    IP Parking = jeden z najúspešnejších výrobcov Parking Access & Revenue Control Systems. HW+SW vyvíjajú in-house, integrujú s web-based riešeniami. Priama adresa: Industrieweg 19, Deurne, NL. Historicky integrovali Nedap SENSIT senzory pre on-street detection v NL projektoch.
+  </td>
+  <td class="td-why">
+    <strong>Nedap SENSIT exit 2022 = IP Parking hľadá NB-IoT senzorový replacement.</strong> Fleximodo = Vodafone + DT certifikovaný NB-IoT, auto-kompatibilný s NL sieťami. Pitch: "Fleximodo API = drop-in replacement pre Nedap SENSIT vo vašom PARCS — rovnaký dátový model, lepšia presnosť." Stánok 12.109 = pešia vzdialenosť od ParkHelp (12.223) a Designa (12.101).
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/ip-parking" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="Hectronic CityLine parking management payment ScanCar municipalities hall 12">
+  <td class="td-num">28</td>
+  <td><span class="tier-badge t-platform" data-sk="PARCS" data-en="PARCS">PARCS</span></td>
+  <td class="td-company">
+    <span class="company-name">Hectronic GmbH</span>
+    <span class="company-sub">Nemecko · Bonndorf · mestá a municipality</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Payment + management + enforcement</span></td>
+  <td>🇩🇪 DE</td>
+  <td class="td-stand">Hall 12<br>12.401</td>
+  <td class="td-project">
+    Hectronic CityLine = cloud parking management platform pre mestá. Produkty: Citea pay stations, CiteaPico (cashless), ScanCar enforcement systém, CityLine Data Hub. Nedávne projekty: ScanCar Freiburg (feb. 2026), digital parking Waldshut-Tiengen, smart parking Bergen (NO). Subsidiáry v DE, CH, FR, AT, PL, IN.
+  </td>
+  <td class="td-why">
+    <strong>Hectronic = priamy prístup k stovkám európskych mestských klientov.</strong> ScanCar enforcement = potrebuje occupancy ground truth → Fleximodo senzory ako trigger. CityLine Data Hub integruje "všetky dátové streamy" = ParkingAround API = natural fit. Poľská subsidiára = vstup do PL trhu. Pitch: "Fleximodo real-time occupancy do vášho CityLine Data Hub — ScanCar enforcement s IoT presnosťou namiesto kamery."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/hectronic-gmbh" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="Automatic Systems barriers speedgates access control parking hall 12">
+  <td class="td-num">29</td>
+  <td><span class="tier-badge t-integrator" data-sk="Barrier HW" data-en="Barrier HW">Barrier HW</span></td>
+  <td class="td-company">
+    <span class="company-name">Automatic Systems</span>
+    <span class="company-sub">Belgicko · barriers, speedgates, turnstiles</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Fyzický access control HW</span></td>
+  <td>🇧🇪 BE</td>
+  <td class="td-stand">Hall 12<br>12.436</td>
+  <td class="td-project">
+    Automatic Systems = "cutting-edge access control solutions that support smarter, safer and more sustainable mobility ecosystems." Barriers, speedgates, turnstiles pre parking, transit, perimeter. Potvrdení na Intertraffic 2026 Booth 12.436.
+  </td>
+  <td class="td-why">
+    <strong>Barrier HW bez parking intelligence = potrebujú SW layer.</strong> Automatic Systems predáva hardware — ich klienti (mestá, operátori) potrebujú aj occupancy management. ParkingAround + Fleximodo = occupancy layer ktorý doplní ich fyzický access systém. Pitch: "Vaše barriers + Fleximodo senzory + ParkingAround dashboard = kompletné smart parking riešenie pre vašich klientov."
+  </td>
+  <td class="td-ref"><a href="https://www.automatic-systems.com/news/intertraffic-amsterdam-2026/" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>automatic-systems.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="HTC parking security speedgate Xentry IoT Xense Netherlands hall 12">
+  <td class="td-num">30</td>
+  <td><span class="tier-badge t-integrator" data-sk="Barrier HW" data-en="Barrier HW">Barrier HW</span></td>
+  <td class="td-company">
+    <span class="company-name">HTC parking & security</span>
+    <span class="company-sub">Holandsko · Waddinxveen · Speedgate as a Service</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Speedgates + IoT Xense systém</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 12<br>12.117</td>
+  <td class="td-project">
+    HTC = trhový líder v Speedgate systémoch pre parking a budovy. Produkty: Xentry 3 (TÜV certifikovaný speedgate, RC4/RC5/FB6 burglar-proof), duálny motor speedgate. Inovatívny model: <strong>"Speedgate as a Service"</strong> + refurbishing/remanufacturing circular model. IoT systém <strong>Xense</strong> = remote diagnostics a podpora pre všetky brány.
+  </td>
+  <td class="td-why">
+    <strong>Xense IoT systém = HTC je otvorený k IoT integrácii.</strong> "Speedgate as a Service" model = SaaS mentalita, otvorení k API partnerstvám. NL headquarter = rovnaký trh ako Fleximodo NL referencie (SmartConnexts). Pitch: "Xense IoT + Fleximodo NB-IoT senzory = kompletný IoT parking ekosystém — od vjazdu do garážovej brány cez on-street dostupnosť."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/htc-parking-security-b-v" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="Pilomat bollard retractable LTZ historic centre parking access hall 12">
+  <td class="td-num">31</td>
+  <td><span class="tier-badge t-integrator" data-sk="Barrier HW" data-en="Barrier HW">Barrier HW</span></td>
+  <td class="td-company">
+    <span class="company-name">Pilomat</span>
+    <span class="company-sub">Taliansko · Hörmann group · bollards</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Retractable bollards, LTZ, perimeter</span></td>
+  <td>🇮🇹 IT</td>
+  <td class="td-stand">Hall 12<br>12.220</td>
+  <td class="td-project">
+    Pilomat = automatické retractable bollards pre LTZ (Low Traffic Zones), historické centrá, parkovanie, anti-terrorism. Hydraulické, elektromechanické, pneumatické verzie. Súčasť Hörmann Group (garážové brány + parking barriers = full perimeter). P Series: 2000 cyklov/deň, MIT schválené pre verejné plochy v IT.
+  </td>
+  <td class="td-why">
+    <strong>LTZ bollard + Fleximodo senzor = automatická zónová access control.</strong> Keď Fleximodo senzor detekuje auto v LTZ mimo povoleného času → trigger pre Pilomat bollard system (zablokuj výjazd). Mestá s historickými centrami (Bratislava, Praha, Rím...) = cieľový trh pre oba produkty. Pitch: "Fleximodo IoT senzor ako trigger signal pre váš P Series bollard — automatizovaný LTZ enforcement bez inšpektora."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/pilomat" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="Adaptive Recognition Carmen ANPR LPR Hungary Budapest access control parking enforcement">
+  <td class="td-num">32</td>
+  <td><span class="tier-badge t-integrator" data-sk="LPR / ANPR" data-en="LPR / ANPR">LPR / ANPR</span></td>
+  <td class="td-company">
+    <span class="company-name">Adaptive Recognition</span>
+    <span class="company-sub">Maďarsko · Budapest 🇭🇺 · Carmen® ANPR</span>
+  </td>
+  <td><span class="comp-pill cp-multi">LPR/ANPR software — 70+ krajín</span></td>
+  <td>🇭🇺 HU</td>
+  <td class="td-stand">TBD<br>(potvrdený exhibitor)</td>
+  <td class="td-project">
+    Adaptive Recognition = 30+ rokov ANPR/LPR kamery a software (Carmen®) nasadený v 70+ krajinách — highways, toll, parking, enforcement. Carmen® GO = plug-and-play ANPR bez integrácie. Carmen® Cloud = developer API. Maďarský výrobca = CEE susedia Slovenska.
+  </td>
+  <td class="td-why">
+    <strong>Carmen® + ParkingAround = kompletný CEE enforcement ekosystém.</strong> Adaptive Recognition sú CEE susedia s rovnakou trhovou gravitáciou (SK, CZ, HU, PL, RO). Carmen® číta ŠPZ → ParkingAround verifikuje zaplatenie → Fleximodo potvrdzuje fyzickú prítomnosť = triple-layer enforcement. Pitch: "Fleximodo detekcia + ParkingAround platba + Carmen® ŠPZ = bezpapierový parking enforcement pre CEE mestá."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/adaptive-recognition" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="ASURA Technologies AI parking monitoring access management Budapest Hungary">
+  <td class="td-num">33</td>
+  <td><span class="tier-badge t-integrator" data-sk="LPR / ANPR" data-en="LPR / ANPR">LPR / ANPR</span></td>
+  <td class="td-company">
+    <span class="company-name">ASURA Technologies</span>
+    <span class="company-sub">Maďarsko · Budapest · AI parking monitoring</span>
+  </td>
+  <td><span class="comp-pill cp-multi">AI access management + facility monitoring</span></td>
+  <td>🇭🇺 HU</td>
+  <td class="td-stand">TBD<br>(potvrdený exhibitor)</td>
+  <td class="td-project">
+    ASURA ARC = 24/7 automated parking facility monitoring, identifikácia parking udalostí, verifikácia platby, incident management, interfacing s vehicle registration DB pre fine collection. Access Management Automation Modules: AI triggering, Site Configuration, Customizable Access Levels, Complex Alerting. Tolling systém s AI triggeringom bez radaru.
+  </td>
+  <td class="td-why">
+    <strong>ASURA ARC monitoring + Fleximodo senzory = hybridný ground truth.</strong> ASURA pracuje kamerovo — Fleximodo pridá magnetický + IR + radar layer pre presnosť aj v noci/zime. Oba sú z CEE (Budapest), oba cieľujú na mestá a operátorov. Pitch: "ASURA kamery + Fleximodo NB-IoT senzory = redundantný detection systém — kamera failsafe pri zlom počasí."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/asura-technologies-ltd" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+
+<tr data-type="access" data-comp="access" data-search="FAAC HUB Parking Technology barriers Magnetic AutoControl PARCS hall 12">
+  <td class="td-num">34</td>
+  <td><span class="tier-badge t-platform" data-sk="PARCS" data-en="PARCS">PARCS</span></td>
+  <td class="td-company">
+    <span class="company-name">FAAC / HUB Parking Technology</span>
+    <span class="company-sub">Taliansko · FAAC Group · barriers + PARCS</span>
+  </td>
+  <td><span class="comp-pill cp-multi">Barriers + PARCS + Magnetic AutoControl</span></td>
+  <td>🇮🇹 IT</td>
+  <td class="td-stand">Hall 12<br>12.327</td>
+  <td class="td-project">
+    FAAC = globálny hráč v access automation (barriers, gates, pedestrian access control) 50+ rokov. <strong>HUB Parking Technology</strong> = parking divízia FAAC Group, PARCS software (HUB Jupiter PMS, JMS Janus Management System). <strong>Magnetic AutoControl</strong> = dcérska firma FAAC International, barrier líder v DACH. HUB Parking na Intertraffic 2026 na stánku 12.327 v rámci FAAC stánku.
+  </td>
+  <td class="td-why">
+    <strong>FAAC/HUB má hardware aj software vrstvu — chýba im occupancy IoT.</strong> HUB Jupiter PMS rieši gated parking (s lístkami/LPR), ale nevidí čo sa deje na ulici pred garážou. Magnetic AutoControl predáva barriers do DACH trhu = distribučná sieť pre Fleximodo v DE/AT/CH. Pitch pre HUB: "ParkingAround occupancy API do JMS Janus = operators vidia on-street aj off-street v jednom dashboarde." Pitch pre Magnetic AutoControl: "Fleximodo senzory ako doplnok k vašim DACH barrier inštaláciám."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/faac-s-p-a" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="ARVOO Imaging ANPR AI camera enforcement access control Netherlands hall 1">
+  <td class="td-num">35</td>
+  <td><span class="tier-badge t-integrator" data-sk="LPR / ANPR" data-en="LPR / ANPR">LPR / ANPR</span></td>
+  <td class="td-company">
+    <span class="company-name">ARVOO Imaging Products</span>
+    <span class="company-sub">Holandsko · Harmelen · AI ANPR</span>
+  </td>
+  <td><span class="comp-pill cp-multi">AI ANPR kamery — NL výrobca</span></td>
+  <td>🇳🇱 NL</td>
+  <td class="td-stand">Hall 1<br>01.203</td>
+  <td class="td-project">
+    ARVOO vyvíja a vyrába AI-driven ANPR kamery + software v Holandsku. Použitie: parking enforcement, access control, low-emission zones, smart-city. Produkty: ScanGenius (mobilný ANPR pre enforcement vozidlá), Axxess Ruby (next-gen AI ANPR dual 8.3MP), Streetwise AI (smart scanning unit pre public space management). GDPR-compliant, real-time data platformy. Stánok 01.203.
+  </td>
+  <td class="td-why">
+    <strong>ARVOO Streetwise AI + Fleximodo = kompletný NL on-street smart parking stack.</strong> ARVOO skenuje ŠPZ, Fleximodo potvrdzuje fyzickú prítomnosť vozidla — dvojitá verifikácia pre enforcement. Obaja sú NL hráči s rovnakými municipálnymi klientmi. ParkingAround = platobná vrstva medzi Fleximodo (detekcia) a ARVOO (ŠPZ). Pitch: "Fleximodo + ARVOO + ParkingAround = bezpapierový NL enforcement ekosystém — triple-layer verifikácia."
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/products-and-services/arvoo-imaging-products-b-v" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p3">★★★</span></td>
+</tr>
+
+<tr data-type="access" data-comp="access" data-search="CARRIDA Technologies ALPR LPR software library Germany parking access enforcement">
+  <td class="td-num">36</td>
+  <td><span class="tier-badge t-integrator" data-sk="LPR / ANPR" data-en="LPR / ANPR">LPR / ANPR</span></td>
+  <td class="td-company">
+    <span class="company-name">CARRIDA Technologies</span>
+    <span class="company-sub">Nemecko · Ettlingen · ALPR software</span>
+  </td>
+  <td><span class="comp-pill cp-multi">ALPR SW library — >99% presnosť</span></td>
+  <td>🇩🇪 DE</td>
+  <td class="td-stand">TBD<br>(potvrdený exhibitor)</td>
+  <td class="td-project">
+    CARRIDA = flexibilná ALPR (Automated License Plate Recognition) software knižnica pre obrázky a video streamy. Verzie: SDK, CARRIDA CAMs (standalone kamery s integrovanou AI), cloud API. Presnosť >99%, multi-lane, vysoké rýchlosti. Použitie: parking enforcement, access control, traffic monitoring. Ettlingen, Nemecko.
+  </td>
+  <td class="td-why">
+    <strong>CARRIDA SW-only = integruje sa do každého PARCS bez vendor lock-in.</strong> Mnoho menších parking operátorov / SI-integrátorov používa CARRIDA SDK ako ALPR vrstvu vo vlastnom systéme. Títo integrátori = potenciálni Fleximodo + ParkingAround kanáloví partneri. Pitch na CARRIDA: "Vaši SDK zákazníci potrebujú aj occupancy layer — odporúčajte Fleximodo ako komplementárny senzor." DE trh = Fleximodo target.
+  </td>
+  <td class="td-ref"><a href="https://www.intertraffic.com/amsterdam/exhibitors/carrida-technologies-gmbh" target="_blank"><svg class="ext-icon" viewBox="0 0 12 12" fill="none"><path d="M10 2H2v8m8-8L4 10M10 2H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>intertraffic.com</a></td>
+  <td class="td-prio"><span class="stars p2">★★☆</span></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<script>
+let currentLang = 'sk';
+let currentType = 'all';
+let currentComp = 'all';
+document.addEventListener('DOMContentLoaded', applyFilters);
+const TOTAL = 36;
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btn-sk').classList.toggle('active', lang === 'sk');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-sk]').forEach(el => {
+    if (el.tagName === 'INPUT') return;
+    const v = el.dataset[lang];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  document.getElementById('q').placeholder = lang === 'sk'
+    ? 'Hľadať firmu, stánok, competitor...'
+    : 'Search company, stand, competitor...';
+}
+
+function setFilter(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.controls .fb').forEach(b => {
+    if (['all','competitor','integrator','platform','access'].some(t => b.onclick && b.getAttribute('onclick')?.includes(`'${t}'`))) {
+      b.classList.remove('active');
+    }
+  });
+  btn.classList.add('active');
+  currentComp = 'all';
+  document.querySelectorAll('.controls .fb').forEach(b => {
+    const oc = b.getAttribute('onclick') || '';
+    if (oc.includes('setComp')) b.classList.remove('active');
+  });
+  applyFilters();
+}
+
+function setComp(comp, btn) {
+  if (currentComp === comp) {
+    currentComp = 'all';
+    btn.classList.remove('active');
+  } else {
+    currentComp = comp;
+    document.querySelectorAll('.controls .fb').forEach(b => {
+      if ((b.getAttribute('onclick')||'').includes('setComp')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('q').value.toLowerCase().trim();
+  let vis = 0;
+  document.querySelectorAll('#tbody tr[data-type]').forEach(row => {
+    const rt = row.dataset.type || '';
+    const rc = row.dataset.comp || '';
+    const rs = (row.dataset.search || '') + row.textContent.toLowerCase();
+    const tm = currentType === 'all' || rt === currentType;
+    const cm = currentComp === 'all' || rc.includes(currentComp);
+    const sm = !q || rs.includes(q);
+    if (tm && cm && sm) { row.classList.remove('hidden'); vis++; }
+    else { row.classList.add('hidden'); }
+  });
+  document.querySelectorAll('#tbody .section-row').forEach(sec => {
+    let next = sec.nextElementSibling;
+    let has = false;
+    while (next && !next.classList.contains('section-row')) {
+      if (!next.classList.contains('hidden')) { has = true; break; }
+      next = next.nextElementSibling;
+    }
+    sec.classList.toggle('hidden', !has);
+  });
+  document.getElementById('vis-count').textContent = vis;
+  document.getElementById('no-results').style.display = vis === 0 ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
